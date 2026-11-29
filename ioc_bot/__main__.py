@@ -1,10 +1,10 @@
 import argparse
 import json
 import sys
-
 import requests
 
 from .verdict import enrich
+from .errors import RateLimitError
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
@@ -19,7 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     for raw in args.indicators:
         try:
             result = enrich(raw)
-        except (ValueError, requests.RequestException) as exc:
+        except (ValueError, RateLimitError, requests.RequestException) as exc:
             print(f"{raw}: error - {exc}", file=sys.stderr)
             exit_code = 1
             continue

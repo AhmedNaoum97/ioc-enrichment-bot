@@ -1,6 +1,7 @@
 import os
 import requests
 from dotenv import load_dotenv
+from .errors import RateLimitError
 
 load_dotenv()  # Reads .env into environment variables
 
@@ -22,8 +23,11 @@ def lookup_abuseipdb(indicator: str) -> dict | None:
 
     if response.status_code == 404:
         return None
-    response.raise_for_status()
 
+    if response.status_code == 429:
+        raise RateLimitError("AbuseIPDB daily limit hit (free tier: 1,000 checks/day). Try again later.")
+
+    response.raise_for_status()    
     data = response.json()["data"]
     return {
         "abuse_confidence": data["abuseConfidenceScore"],
