@@ -56,7 +56,7 @@ example.com                              domain   CLEAN
 
 The defanged `hxxp://example[.]com` is refanged and reduced to its host, and the private IP is flagged `INTERNAL` without any API call.
 
-### JSON output
+### JSON output (formatted here for readability; the CLI prints one line per indicator)
 
 ```json
 {
