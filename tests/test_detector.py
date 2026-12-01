@@ -50,3 +50,21 @@ def test_normalize_plain_ip_unchanged():
 
 def test_normalize_bare_scheme_is_empty():
     assert normalize_indicator("http://") == ""
+
+
+# --- Defanged input ---
+ 
+def test_refang_hxxp_url():
+    assert normalize_indicator("hxxp://evil[.]com/login") == "evil.com"
+
+def test_refang_hxxps_uppercase():
+    assert normalize_indicator("HXXPS://Evil[.]com") == "evil.com"
+
+def test_refang_ip():
+    assert normalize_indicator("1.2.3[.]4") == "1.2.3.4"
+
+def test_refang_ip_with_port():
+    assert normalize_indicator("hxxps://1[.]2[.]3[.]4[:]8080/a") == "1.2.3.4"
+
+def test_defanged_domain_detected():
+    assert detect_indicator_type("evil(.)com") == "domain"

@@ -3,8 +3,13 @@ from urllib.parse import urlparse
 
 
 def normalize_indicator(value: str) -> str:
-    """Strip, lowercase, and reduce full URLs to their hostname."""
+    """Strip, lowercase, refang, and reduce full URLs to their hostname."""
     value = value.strip().lower()
+
+    # Refang: analysts share IOCs as hxxp://evil[.]com so they can't be clicked.
+    if value.startswith("hxxp"):
+        value = "http" + value[4:]
+    value = value.replace("[.]", ".").replace("(.)", ".").replace("[:]", ":")
 
     # Full URLs are accepted: strip the scheme/port/path and keep the host.
     if "://" in value:
