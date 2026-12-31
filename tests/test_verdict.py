@@ -7,7 +7,13 @@ def test_vt_none_returns_none():
     assert vt_verdict(None) is None
 
 def test_zero_is_clean():
-    assert vt_verdict({"malicious": 0}) == "clean"
+    assert vt_verdict({"malicious": 0, "suspicious": 0, "harmless": 60, "undetected": 10}) == "clean"
+
+def test_only_suspicious_flags_is_suspicious():
+    assert vt_verdict({"malicious": 0, "suspicious": 8, "harmless": 50, "undetected": 0}) == "suspicious"
+
+def test_no_engine_results_returns_none():
+    assert vt_verdict({"malicious": 0, "suspicious": 0, "harmless": 0, "undetected": 0}) is None
 
 def test_one_is_suspicious():
     assert vt_verdict({"malicious": 1}) == "suspicious"
