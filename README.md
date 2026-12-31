@@ -13,7 +13,7 @@ A command-line tool for SOC triage. Give it IPs, domains, URLs or file hashes, a
 - Combines both sources: the **most severe verdict wins**
 - Batch input, plus `--json` output for scripts and SIEM pipelines
 - Clear error on API rate limits (HTTP 429); one failure doesn't stop the batch
-- 51 offline tests with mocked APIs, run in CI on Python 3.12–3.14
+- 53 offline tests with mocked APIs, run in CI on Python 3.12–3.14
 
 ## Quick start
 
@@ -83,17 +83,17 @@ The exit code is `0` on success and `1` if any lookup failed, so the tool can be
 
 ## Verdict logic
 
-| Source                        | clean | suspicious | malicious |
-| ----------------------------- | ----- | ---------- | --------- |
-| VirusTotal (engines flagging) | 0     | 1–4        | 5+        |
-| AbuseIPDB (confidence score)  | 0–24  | 25–74      | 75+       |
+| Source                        | clean | suspicious                       | malicious    |
+| ----------------------------- | ----- | -------------------------------- | ------------ |
+| VirusTotal (engines flagging) | 0     | 1–4 malicious, or any suspicious | 5+ malicious |
+| AbuseIPDB (confidence score)  | 0–24  | 25–74                            | 75+          |
 
-| Situation                          | Verdict                    |
-| ---------------------------------- | -------------------------- |
-| Sources disagree                   | The most severe one wins   |
-| Neither source knows the indicator | `unknown` (never `clean`)  |
-| Private, loopback or reserved IP   | `internal`, no lookup made |
-| Input isn't a recognizable IOC     | `unknown`, no lookup made  |
+| Situation                                | Verdict                    |
+| ---------------------------------------- | -------------------------- |
+| Sources disagree                         | The most severe one wins   |
+| No source has a result for the indicator | `unknown` (never `clean`)  |
+| Private, loopback or reserved IP         | `internal`, no lookup made |
+| Input isn't a recognizable IOC           | `unknown`, no lookup made  |
 
 AbuseIPDB only supports IPs, so domains and hashes are checked against VirusTotal only. The AbuseIPDB verdict uses the confidence score, not the raw report count: popular shared infrastructure collects many reports (240 for `8.8.8.8` above) while still scoring 0% confidence.
 
@@ -129,5 +129,6 @@ tests/                   # one test file per module + shared fakes
 ## Limitations
 
 - **Thresholds favour recall over precision.** A single VirusTotal engine flag marks an indicator `suspicious`. In the example above, Google's public DNS `8.8.8.8` is flagged by 1 of 92 engines while AbuseIPDB gives it 0% confidence, so it shows as `SUSPICIOUS`. Use `--json` to see the raw counts, and tune the thresholds in `verdict.py` for your environment.
+- **URLs are judged by their host only.** A malicious file on a trusted site, such as `github.com`, can still come back as `clean`, because the path is not checked.
 - Free API tiers: VirusTotal allows 4 lookups/min, AbuseIPDB 1,000 checks/day.
 - No caching yet, so repeated lookups use quota again.

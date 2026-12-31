@@ -17,11 +17,15 @@ def vt_verdict(vt_stats: dict | None) -> str | None:
     if vt_stats is None:
         return None
 
-    malicious = vt_stats["malicious"]
+    malicious = vt_stats.get("malicious", 0)
+    suspicious = vt_stats.get("suspicious", 0)
+    checked = malicious + suspicious + vt_stats.get("harmless", 0) + vt_stats.get("undetected", 0)
 
+    if checked == 0:
+        return None  # no engine gave a result, so we can't call it clean
     if malicious >= 5:
         return "malicious"
-    if malicious >= 1:
+    if malicious + suspicious >= 1:
         return "suspicious"
     return "clean"
 
